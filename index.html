@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bengaluru Restaurant Recommendations</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1578474846511-04ba529f0b88?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 30px;
+        }
+        .card {
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 25px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+        .price-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ff6b6b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .cuisine-badge {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            display: inline-block;
+        }
+        .filter-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .btn-primary {
+            background-color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+        .btn-primary:hover {
+            background-color: #ff5252;
+            border-color: #ff5252;
+        }
+        .restaurant-rating {
+            color: #ffc107;
+        }
+        .map-link {
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+        .map-link:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        .timing-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .timing-badge.closed {
+            background-color: #dc3545;
+        }
+        .filter-btn {
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .active-filter {
+            background-color: #ff6b6b !important;
+            border-color: #ff6b6b !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-utensils me-2"></i>Bengaluru Eats
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Top Restaurants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Cuisines</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold">Discover Bengaluru's Best Restaurants</h1>
+            <p class="lead">Find the perfect dining experience based on your preferences</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h3 class="mb-4">Filter Restaurants</h3>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="priceRange" class="form-label">Price Range (for 2 people)</label>
+                    <select class="form-select" id="priceRange">
+                        <option value="all">All Prices</option>
+                        <option value="low">₹500 - ₹1000</option>
+                        <option value="medium">₹1000 - ₹2000</option>
+                        <option value="high">₹2000+</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="peopleCount" class="form-label">Number of People</label>
+                    <select class="form-select" id="peopleCount">
+                        <option value="all">Any</option>
+                        <option value="2">2 People</option>
+                        <option value="4">4 People</option>
+                        <option value="6">6+ People</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="cuisineType" class="form-label">Cuisine Type</label>
+                    <select class="form-select" id="cuisineType">
+                        <option value="all">All Cuisines</option>
+                        <option value="north indian">North Indian</option>
+                        <option value="south indian">South Indian</option>
+                        <option value="chinese">Chinese</option>
+                        <option value="italian">Italian</option>
+                        <option value="continental">Continental</option>
+                        <option value="mexican">Mexican</option>
+                        <option value="fast food">Fast Food</option>
+                        <option value="desserts">Desserts</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" id="applyFilters">
+                        <i class="fas fa-filter me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+            <!-- Quick Filter Buttons -->
+            <div class="row mt-3">
+                <div class="col-12">
+                    <label class="form-label">Quick Filters:</label>
+                    <div>
+                        <button class="btn btn-outline-primary filter-btn" data-cuisine="north indian">North Indian</button>
+                        <button class="btn btn-outline-primary filter-btn" data-cuisine="south indian">South Indian</button>
+                        <button class="btn btn-outline-primary filter-btn" data-cuisine="mexican">Mexican</button>
+                        <button class="btn btn-outline-primary filter-btn" data-cuisine="fast food">Fast Food</button>
+                        <button class="btn btn-outline-secondary filter-btn" id="clearFilters">Clear All</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Restaurant Cards -->
+        <h3 class="mb-4">Recommended Restaurants</h3>
+        <div class="row" id="restaurantContainer">
+            <!-- Restaurant cards will be dynamically generated here -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>Bengaluru Eats</h5>
+                    <p>Your guide to the best dining experiences in Bengaluru. Find restaurants based on your preferences and budget.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white">Home</a></li>
+                        <li><a href="#" class="text-white">Top Restaurants</a></li>
+                        <li><a href="#" class="text-white">Cuisines</a></li>
+                        <li><a href="#" class="text-white">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Contact Us</h5>
+                    <p><i class="fas fa-envelope me-2"></i> contact@bengalurueats.com</p>
+                    <p><i class="fas fa-phone me-2"></i> +91 98765 43210</p>
+                    <div class="mt-3">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center pt-3">
+                <p>&copy; 2023 Bengaluru Eats. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Restaurant data with opening and closing times
+        const restaurants = [
+            {
+                id: 1,
+                name: "Karavalli",
+                image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["South Indian", "Seafood"],
+                price: 2500,
+                people: 2,
+                rating: 4.5,
+                location: "Residency Road",
+                mapLink: "https://maps.app.goo.gl/9rS2rVUKtF2M6W7i8",
+                openingTime: "12:00 PM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 2,
+                name: "Truffles",
+                image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Fast Food"],
+                price: 800,
+                people: 2,
+                rating: 4.3,
+                location: "Indiranagar",
+                mapLink: "https://maps.app.goo.gl/s1bvSKcX1tJz7zDB9",
+                openingTime: "11:00 AM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 3,
+                name: "Mavalli Tiffin Room (MTR)",
+                image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["South Indian"],
+                price: 600,
+                people: 2,
+                rating: 4.2,
+                location: "Ashok Nagar",
+                mapLink: "https://maps.app.goo.gl/Y2wYtZDXwDqZbdTt8",
+                openingTime: "6:30 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 4,
+                name: "Farmer's Cafe",
+                image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Italian"],
+                price: 1500,
+                people: 2,
+                rating: 4.4,
+                location: "Whitefield",
+                mapLink: "https://maps.app.goo.gl/UWLGDvfieFwsnn1B7",
+                openingTime: "8:00 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 5,
+                name: "Chutney Chang",
+                image: "https://images.unsplash.com/photo-1552566626-52f8b828add9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Chinese", "Asian"],
+                price: 1800,
+                people: 2,
+                rating: 4.1,
+                location: "Ashok Nagar",
+                mapLink: "https://maps.app.goo.gl/frtPrp1YqGPqLZXw7",
+                openingTime: "12:00 PM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 6,
+                name: "The Black Pearl",
+                image: "https://images.unsplash.com/photo-1577106263724-2c8e03bfe9cf?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Seafood"],
+                price: 2200,
+                people: 2,
+                rating: 4.6,
+                location: "MG Road",
+                mapLink: "https://maps.app.goo.gl/gHHJ9LEcrhwCPqQ86",
+                openingTime: "12:00 PM",
+                closingTime: "12:00 AM"
+            },
+            {
+                id: 7,
+                name: "Brik Oven",
+                image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Italian", "Pizza"],
+                price: 1200,
+                people: 2,
+                rating: 4.3,
+                location: "Indiranagar",
+                mapLink: "https://maps.app.goo.gl/Vjsyo4Ao8FJAFb9KA",
+                openingTime: "11:00 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 8,
+                name: "Nagarjuna",
+                image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["South Indian", "Andhra"],
+                price: 900,
+                people: 2,
+                rating: 4.2,
+                location: "Jayanagar",
+                mapLink: "https://maps.app.goo.gl/Dm3w8vYCh3P1eSAT7",
+                openingTime: "11:30 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 9,
+                name: "Barbeque Nation",
+                image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["North Indian", "Barbecue"],
+                price: 1600,
+                people: 2,
+                rating: 4.0,
+                location: "JP Nagar",
+                mapLink: "https://maps.app.goo.gl/EaUBP8axPCWs5eUB7",
+                openingTime: "12:00 PM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 10,
+                name: "Toscano",
+                image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Italian", "Mediterranean"],
+                price: 2000,
+                people: 2,
+                rating: 4.4,
+                location: "Ulsoor",
+                mapLink: "https://maps.app.goo.gl/B6M3MKUqzs5m9NmHA",
+                openingTime: "12:00 PM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 11,
+                name: "The Only Place",
+                image: "https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Steakhouse"],
+                price: 1800,
+                people: 2,
+                rating: 4.3,
+                location: "Church Street",
+                mapLink: "https://maps.app.goo.gl/t8BeF1S7yjgb3eeB6",
+                openingTime: "11:00 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 12,
+                name: "Koshy's",
+                image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Indian"],
+                price: 1000,
+                people: 2,
+                rating: 4.1,
+                location: "St. Marks Road",
+                mapLink: "https://maps.app.goo.gl/sGVk79kzABhVj8mx6",
+                openingTime: "8:00 AM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 13,
+                name: "Chili's",
+                image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["American", "Tex-Mex"],
+                price: 1500,
+                people: 2,
+                rating: 4.2,
+                location: "Indiranagar",
+                mapLink: "https://maps.app.goo.gl/ajnVyV7xUCjDXFpZ7",
+                openingTime: "11:00 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 14,
+                name: "Mamagoto",
+                image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Asian", "Pan-Asian"],
+                price: 1400,
+                people: 2,
+                rating: 4.1,
+                location: "Koramangala",
+                mapLink: "https://maps.app.goo.gl/V79P6ZEFxorDP23e9",
+                openingTime: "12:30 PM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 15,
+                name: "Hae Kum Gang",
+                image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Korean", "Asian"],
+                price: 2000,
+                people: 2,
+                rating: 4.5,
+                location: "Lavelle Road",
+                mapLink: "https://maps.app.goo.gl/sPF2rdq5CnHox8ot7",
+                openingTime: "12:00 PM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 16,
+                name: "Biergarten",
+                image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["German", "Continental"],
+                price: 1800,
+                people: 2,
+                rating: 4.3,
+                location: "Koramangala",
+                mapLink: "https://maps.app.goo.gl/89uda5RCrScgcnhB7",
+                openingTime: "11:00 AM",
+                closingTime: "1:00 AM"
+            },
+            {
+                id: 17,
+                name: "Flechazo",
+                image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["North Indian", "Barbecue"],
+                price: 1600,
+                people: 2,
+                rating: 4.2,
+                location: "Sarjapur Road",
+                mapLink: "https://maps.app.goo.gl/tkYN639sv9pAULNC6",
+                openingTime: "12:00 PM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 18,
+                name: "Sattvam",
+                image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Healthy", "Indian"],
+                price: 1200,
+                people: 2,
+                rating: 4.0,
+                location: "Whitefield",
+                mapLink: "https://maps.app.goo.gl/QxZnSQQ1hykWeGFU9",
+                openingTime: "7:00 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 19,
+                name: "Shiro",
+                image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Japanese", "Pan-Asian"],
+                price: 2800,
+                people: 2,
+                rating: 4.6,
+                location: "Lavelle Road",
+                mapLink: "https://maps.app.goo.gl/VogUyrdAyyon1nsD8",
+                openingTime: "12:00 PM",
+                closingTime: "12:30 AM"
+            },
+            {
+                id: 20,
+                name: "Big Brewsky",
+                image: "https://images.unsplash.com/photo-1537047902294-62a40c20a6ae?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Barbecue"],
+                price: 2200,
+                people: 2,
+                rating: 4.4,
+                location: "Sarjapur Road",
+                mapLink: "https://maps.app.goo.gl/7WpE2VSF8Y2Tmiwx8",
+                openingTime: "11:00 AM",
+                closingTime: "1:00 AM"
+            },
+            {
+                id: 21,
+                name: "The Permit Room",
+                image: "https://images.unsplash.com/photo-1559329007-40df8a9345d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Indian", "Bar Food"],
+                price: 1800,
+                people: 2,
+                rating: 4.3,
+                location: "Richmond Town",
+                mapLink: "https://maps.app.goo.gl/nLRW3Jc3bR4buXMv7",
+                openingTime: "12:00 PM",
+                closingTime: "1:00 AM"
+            },
+            {
+                id: 22,
+                name: "Toit",
+                image: "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Brewery"],
+                price: 2000,
+                people: 2,
+                rating: 4.5,
+                location: "Indiranagar",
+                mapLink: "https://maps.app.goo.gl/7EXERuGZZBtkfC427",
+                openingTime: "11:00 AM",
+                closingTime: "12:30 AM"
+            },
+            {
+                id: 23,
+                name: "Brahma Brews",
+                image: "https://images.unsplash.com/photo-1542181961-9590d0c79dab?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Brewery"],
+                price: 1900,
+                people: 2,
+                rating: 4.2,
+                location: "HSR Layout",
+                mapLink: "https://maps.app.goo.gl/7ygzzVoevj862RuA6",
+                openingTime: "11:00 AM",
+                closingTime: "12:00 AM"
+            },
+            {
+                id: 24,
+                name: "Caesar's Restaurant",
+                image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Multi-cuisine", "Chinese"],
+                price: 1200,
+                people: 2,
+                rating: 4.0,
+                location: "MG Road",
+                mapLink: "https://maps.app.goo.gl/exTuKXikHz9HtZck8",
+                openingTime: "11:00 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 25,
+                name: "Massimo",
+                image: "https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Bar Food"],
+                price: 1600,
+                people: 2,
+                rating: 4.1,
+                location: "Indiranagar",
+                mapLink: "https://maps.app.goo.gl/sX2iskwVjPKRqTXKA",
+                openingTime: "12:00 PM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 26,
+                name: "Bombay Brasserie",
+                image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["North Indian", "Indian"],
+                price: 2200,
+                people: 2,
+                rating: 4.4,
+                location: "Taj West End",
+                mapLink: "https://maps.app.goo.gl/MYsc7Y1xxv1MLy9E8",
+                openingTime: "12:30 PM",
+                closingTime: "11:30 PM"
+            },
+            {
+                id: 27,
+                name: "Sly Granny",
+                image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Asian"],
+                price: 1800,
+                people: 2,
+                rating: 4.3,
+                location: "Indiranagar",
+                mapLink: "https://maps.app.goo.gl/wE8ze3g29DcdzKrV9",
+                openingTime: "11:00 AM",
+                closingTime: "1:00 AM"
+            },
+            {
+                id: 28,
+                name: "Byg Brewski",
+                image: "https://images.unsplash.com/photo-1537047902294-62a40c20a6ae?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Brewery"],
+                price: 2000,
+                people: 2,
+                rating: 4.5,
+                location: "Hennur",
+                mapLink: "https://maps.app.goo.gl/busDpAQRA47xq7rr6",
+                openingTime: "11:00 AM",
+                closingTime: "1:00 AM"
+            },
+            {
+                id: 29,
+                name: "Hole in the Wall Cafe",
+                image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Continental", "Cafe"],
+                price: 900,
+                people: 2,
+                rating: 4.2,
+                location: "Church Street",
+                mapLink: "https://maps.app.goo.gl/A3ejCkyzb8vkD82b7",
+                openingTime: "8:00 AM",
+                closingTime: "11:00 PM"
+            },
+            {
+                id: 30,
+                name: "Third Wave Coffee",
+                image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+                cuisine: ["Cafe", "Desserts"],
+                price: 600,
+                people: 2,
+                rating: 4.3,
+                location: "Multiple Locations",
+                mapLink: "https://maps.app.goo.gl/qALan7iyXHzA1H4G7",
+                openingTime: "7:00 AM",
+                closingTime: "11:00 PM"
+            }
+        ];
+
+        // Function to check if restaurant is currently open
+        function isRestaurantOpen(openingTime, closingTime) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            // Convert opening time to minutes since midnight
+            const [openingHours, openingMinutes] = openingTime.split(':');
+            const openingPeriod = openingTime.includes('PM') && openingHours !== '12' ? 12 : 0;
+            const openingTotalMinutes = (parseInt(openingHours) + openingPeriod) * 60 + parseInt(openingMinutes);
+            
+            // Convert closing time to minutes since midnight
+            const [closingHours, closingMinutes] = closingTime.split(':');
+            const closingPeriod = closingTime.includes('PM') && closingHours !== '12' ? 12 : 0;
+            const closingTotalMinutes = (parseInt(closingHours) + closingPeriod) * 60 + parseInt(closingMinutes);
+            
+            // Handle cases where closing time is after midnight
+            if (closingTotalMinutes < openingTotalMinutes) {
+                return currentTime >= openingTotalMinutes || currentTime < closingTotalMinutes;
+            }
+            
+            return currentTime >= openingTotalMinutes && currentTime < closingTotalMinutes;
+        }
+
+        // Function to display restaurants
+        function displayRestaurants(restaurantsToShow) {
+            const container = document.getElementById('restaurantContainer');
+            container.innerHTML = '';
+            
+            if (restaurantsToShow.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center"><p>No restaurants found matching your criteria.</p></div>';
+                return;
+            }
+            
+            restaurantsToShow.forEach(restaurant => {
+                const cuisineBadges = restaurant.cuisine.map(c => `<span class="cuisine-badge">${c}</span>`).join('');
+                const isOpen = isRestaurantOpen(restaurant.openingTime, restaurant.closingTime);
+                const timingBadge = isOpen 
+                    ? `<span class="timing-badge"><i class="fas fa-clock me-1"></i>${restaurant.openingTime} - ${restaurant.closingTime} • Open</span>`
+                    : `<span class="timing-badge closed"><i class="fas fa-clock me-1"></i>${restaurant.openingTime} - ${restaurant.closingTime} • Closed</span>`;
+                
+                const card = `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100">
+                            <div class="position-relative">
+                                <img src="${restaurant.image}" class="card-img-top" alt="${restaurant.name}">
+                                <div class="price-tag">₹${restaurant.price}</div>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">${restaurant.name}</h5>
+                                <div class="mb-2">
+                                    ${cuisineBadges}
+                                </div>
+                                <p class="card-text flex-grow-1">
+                                    <i class="fas fa-map-marker-alt text-muted me-1"></i> ${restaurant.location}
+                                </p>
+                                <div class="mb-2">
+                                    ${timingBadge}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-auto">
+                                    <div class="restaurant-rating">
+                                        ${'<i class="fas fa-star"></i>'.repeat(Math.floor(restaurant.rating))}
+                                        ${restaurant.rating % 1 !== 0 ? '<i class="fas fa-star-half-alt"></i>' : ''}
+                                        <span class="text-muted ms-1">${restaurant.rating}</span>
+                                    </div>
+                                    <a href="${restaurant.mapLink}" target="_blank" class="map-link">
+                                        <i class="fas fa-external-link-alt me-1"></i>View on Map
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML += card;
+            });
+        }
+
+        // Function to filter restaurants
+        function filterRestaurants() {
+            const priceRange = document.getElementById('priceRange').value;
+            const peopleCount = document.getElementById('peopleCount').value;
+            const cuisineType = document.getElementById('cuisineType').value;
+            
+            let filtered = restaurants;
+            
+            // Filter by price
+            if (priceRange !== 'all') {
+                if (priceRange === 'low') {
+                    filtered = filtered.filter(r => r.price >= 500 && r.price <= 1000);
+                } else if (priceRange === 'medium') {
+                    filtered = filtered.filter(r => r.price > 1000 && r.price <= 2000);
+                } else if (priceRange === 'high') {
+                    filtered = filtered.filter(r => r.price > 2000);
+                }
+            }
+            
+            // Filter by people count
+            if (peopleCount !== 'all') {
+                filtered = filtered.filter(r => r.people >= parseInt(peopleCount));
+            }
+            
+            // Filter by cuisine - FIXED LOGIC
+            if (cuisineType !== 'all') {
+                filtered = filtered.filter(r => {
+                    // Check if any cuisine in the restaurant's cuisine array matches the selected cuisine
+                    return r.cuisine.some(c => 
+                        c.toLowerCase().replace(/\s+/g, ' ') === cuisineType.toLowerCase()
+                    );
+                });
+            }
+            
+            displayRestaurants(filtered);
+        }
+
+        // Function to apply quick filter
+        function applyQuickFilter(cuisine) {
+            // Set the cuisine dropdown to match the quick filter
+            document.getElementById('cuisineType').value = cuisine;
+            
+            // Apply the filter
+            filterRestaurants();
+            
+            // Update active state of quick filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cuisine === cuisine) {
+                    btn.classList.remove('btn-outline-primary');
+                    btn.classList.add('active-filter');
+                } else {
+                    btn.classList.add('btn-outline-primary');
+                    btn.classList.remove('active-filter');
+                }
+            });
+        }
+
+        // Function to clear all filters
+        function clearAllFilters() {
+            document.getElementById('priceRange').value = 'all';
+            document.getElementById('peopleCount').value = 'all';
+            document.getElementById('cuisineType').value = 'all';
+            
+            // Reset quick filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.add('btn-outline-primary');
+                btn.classList.remove('active-filter');
+            });
+            
+            // Display all restaurants
+            displayRestaurants(restaurants);
+        }
+
+        // Initialize with all restaurants
+        document.addEventListener('DOMContentLoaded', function() {
+            displayRestaurants(restaurants);
+            
+            // Add event listener to filter button
+            document.getElementById('applyFilters').addEventListener('click', filterRestaurants);
+            
+            // Add event listeners to quick filter buttons
+            document.querySelectorAll('.filter-btn[data-cuisine]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    applyQuickFilter(this.dataset.cuisine);
+                });
+            });
+            
+            // Add event listener to clear filters button
+            document.getElementById('clearFilters').addEventListener('click', clearAllFilters);
+        });
+    </script>
+</body>
+</html>
